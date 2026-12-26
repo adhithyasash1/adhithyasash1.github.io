@@ -1,0 +1,93 @@
+---
+import Icon from "../components/Icon.astro";
+import Search from "../components/Search.astro";
+import { posts, reviewing } from "../writing";
+import "../styles/site.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const path = Astro.url.pathname.replace(/\/$/, "");
+const cv = path === "/cv";
+const writing = (await posts()).length > 0;
+const {
+  title,
+  description = "R Sashi Adhithya, Agentic AI Engineer at Trimble. CV and GitHub activity.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? title + ' · Adhithya' : 'Adhithya · Activity'}</title>
+    <meta name="description" content={description} />
+    {reviewing && <meta name="robots" content="noindex,nofollow" />}
+    <link rel="icon" href="/favicon.svg" />
+    <script is:inline>
+      const preferred = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = localStorage.getItem("theme") || preferred;
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="site-header wrap">
+      <a class="brand" href="/">
+        Adhithya<span>.</span>
+      </a>
+      <nav aria-label="Main">
+        <a class:list={[{ current: !cv }]} aria-current={path === "" ? "page" : undefined} href="/">
+          Activity
+        </a>
+        <a class:list={[{ current: cv }]} aria-current={cv ? "page" : undefined} href="/cv/">
+          CV
+        </a>
+        {writing && (
+          <button
+            id="search"
+            aria-label="Search writing"
+            title="Search writing (⌘ K)"
+            aria-keyshortcuts="Meta+K Control+K"
+            aria-haspopup="dialog"
+          >
+            <Icon name="search" />
+          </button>
+        )}
+        <button id="theme" aria-label="Dark mode">
+          <Icon name="moon" />
+          <Icon name="sun" />
+        </button>
+      </nav>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="wrap site-footer">
+      <a href="https://github.com/adhithyasash1">
+        GitHub <Icon name="external" size={13} />
+      </a>
+      {reviewing && <span>Local preview</span>}
+      <a href="#top">
+        Back to top <Icon name="up" size={14} />
+      </a>
+    </footer>
+    {writing && <Search />}
+    <script>
+      const theme = document.querySelector<HTMLButtonElement>("#theme")!;
+      const root = document.documentElement;
+      function update(): void {
+        theme.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+      }
+      update();
+      theme.onclick = () => {
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+        localStorage.setItem("theme", root.dataset.theme);
+        update();
+      };
+    </script>
+  </body>
+</html>

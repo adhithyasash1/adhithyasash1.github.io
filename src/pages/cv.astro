@@ -1,0 +1,282 @@
+---
+import Site from "../layouts/Site.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Site
+  title="CV"
+  description="R Sashi Adhithya’s experience in applied AI, machine learning and teaching."
+>
+  <article class="cv">
+    <header>
+      <p>Curriculum vitae</p>
+      <h1>R Sashi Adhithya</h1>
+      <nav aria-label="CV actions">
+        <a href="/Sashi_Adhithya_Applied_AI_Engineer.pdf" download>
+          <Icon name="download" size={16} /> Download PDF
+        </a>
+        <button id="print">Print CV</button>
+      </nav>
+    </header>
+    <section>
+      <h2>Experience</h2>
+      <div>
+        <div class="row">
+          <h3>Trimble</h3>
+          <span>Aug 2026 – Present</span>
+        </div>
+        <p>Agentic AI Engineer 2, Agentic AI Platform</p>
+        <p class="detail">
+          Evaluated 11 safety models for accuracy, latency and cost. Improved attack recall from 45%
+          to 59% on held-out examples while keeping the false-block rate at 3%.
+        </p>
+        <div class="row">
+          <h3>DRDO, Ministry of Defence</h3>
+          <span>Apr – Jul 2024</span>
+        </div>
+        <p>Senior Technical Assistant B, Research &amp; Simulation</p>
+      </div>
+    </section>
+    <section>
+      <h2>Teaching</h2>
+      <div>
+        <div class="row">
+          <h3>IIT Madras</h3>
+          <span>May 2025 – Present</span>
+        </div>
+        <p>Teaching Assistant, Deep Learning Practice</p>
+        <p class="detail">
+          Reviewed implementations of transformers and attention for a class of over 100 students.
+          Conducted oral exams on backpropagation and model training.
+        </p>
+        <div class="row">
+          <h3>Industry Interaction Cell, IIT Madras</h3>
+        </div>
+        <p>Volunteer mock interviewer for students in the BS programme.</p>
+      </div>
+    </section>
+    <section>
+      <h2>Education</h2>
+      <div>
+        <div class="row">
+          <h3>IIT Mandi</h3>
+          <span>2024 – 2026</span>
+        </div>
+        <p>MBA in Data Science &amp; Artificial Intelligence</p>
+        <div class="row">
+          <h3>IIT Madras</h3>
+          <span>2021 – 2025</span>
+        </div>
+        <p>BS in Data Science &amp; Applications, minor in Generative AI</p>
+        <div class="row">
+          <h3>IIT Madras, CODE</h3>
+          <span>2024 – 2025</span>
+        </div>
+        <p>Executive Education Program in Quantum Computing</p>
+        <div class="row">
+          <h3>Bangalore University</h3>
+          <span>2017 – 2021</span>
+        </div>
+        <p>BS in Physics, Mathematics and Computer Science</p>
+      </div>
+    </section>
+    <section>
+      <h2>Scholarships</h2>
+      <div>
+        <div class="row">
+          <p>Mphasis Scholarship for Quantum Computing</p>
+          <span>2024</span>
+        </div>
+        <div class="row">
+          <p>Ram Shriram Merit Scholarship</p>
+          <span>2024</span>
+        </div>
+        <div class="row">
+          <p>Verizon Merit-cum-Means Scholarship</p>
+          <span>2022</span>
+        </div>
+      </div>
+    </section>
+    <section id="publications">
+      <h2>Publications</h2>
+      <p class="empty">No publications listed.</p>
+    </section>
+  </article>
+</Site>
+<script>
+  import { required } from "../dom";
+  required<HTMLButtonElement>("#print").onclick = () => window.print();
+</script>
+<style>
+  header {
+    padding: 50px 0 26px;
+    display: grid;
+    align-items: center;
+    gap: 12px 18px;
+    grid-template-columns: 1fr auto;
+  }
+  header p {
+    grid-column: 1/-1;
+    font: 13px var(--mono);
+    color: var(--green);
+  }
+  h1 {
+    font-size: clamp(37px, 5vw, 51px);
+    letter-spacing: -0.045em;
+  }
+  nav,
+  nav a,
+  .row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  nav {
+    gap: 24px;
+    font-size: 14px;
+  }
+  nav a,
+  button {
+    gap: 6px;
+    min-height: 36px;
+    color: var(--green);
+    font-weight: 500;
+  }
+  nav a:hover,
+  button:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  button {
+    color: var(--secondary);
+  }
+  section {
+    display: grid;
+    grid-template-columns: 22% 1fr;
+    gap: 20px;
+    border-top: 1px solid var(--line);
+    padding: 30px 0 34px;
+  }
+  h2 {
+    font-size: 25px;
+    line-height: 1.25;
+  }
+  .row {
+    justify-content: space-between;
+    gap: 2px 16px;
+    align-items: baseline;
+  }
+  p + .row {
+    margin-top: 24px;
+  }
+  .row + .row {
+    margin-top: 10px;
+  }
+  h3 {
+    font:
+      550 17px/1.6 Inter,
+      sans-serif;
+    letter-spacing: -0.02em;
+  }
+  span {
+    font: 12px/1.6 var(--mono);
+    color: var(--secondary);
+  }
+  section p {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .detail,
+  .empty {
+    color: var(--secondary);
+  }
+  .detail {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  @media (max-width: 700px) {
+    header {
+      display: block;
+      padding: 32px 0 20px;
+    }
+    h1 {
+      margin: 12px 0 8px;
+    }
+    section {
+      display: block;
+      padding: 24px 0;
+    }
+    h2 {
+      margin-bottom: 16px;
+    }
+    .row {
+      gap: 2px 10px;
+    }
+    h3 {
+      font-size: 16px;
+    }
+    span {
+      font-size: 11px;
+    }
+    p + .row {
+      margin-top: 18px;
+    }
+  }
+  @media print {
+    :global(html:root[data-theme]) {
+      --paper: white;
+      --ink: #111;
+      --secondary: #444;
+      --green: #23513d;
+      color-scheme: light;
+    }
+    :global(body .site-header),
+    :global(body .site-footer),
+    nav,
+    .cv #publications:has(.empty) {
+      display: none;
+    }
+    :global(body #main) {
+      width: 100%;
+      min-height: 0;
+    }
+    header {
+      padding: 0 0 12px;
+      display: block;
+    }
+    h1 {
+      font-size: 34px;
+      margin-top: 8px;
+    }
+    h1::after {
+      content: "github.com/adhithyasash1";
+      display: block;
+      font: 11px var(--mono);
+      letter-spacing: 0;
+      margin-top: 8px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 18% 1fr;
+      padding: 14px 0;
+      break-inside: avoid;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    h3 {
+      font-size: 14px;
+    }
+    section p,
+    .detail {
+      font-size: 12px;
+    }
+    span {
+      font-size: 10px;
+    }
+    p + .row,
+    .row + .row {
+      margin-top: 8px;
+    }
+  }
+</style>

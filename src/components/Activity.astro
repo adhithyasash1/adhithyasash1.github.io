@@ -1,0 +1,299 @@
+---
+import { combine, dateAt, dayLabel, levels, personal, shade, work, sum } from "../activity";
+import snapshot from "../github.json";
+import { displayDate } from "../writing";
+import Icon from "./Icon.astro";
+const { start, updated } = snapshot;
+const series = combine({ start, counts: snapshot.personal }, { start, counts: snapshot.work });
+const offset = dateAt(start, 0).getUTCDay();
+const weeks = Math.ceil((offset + series.all.length) / 7);
+const months = Array.from({ length: weeks }, (_, i) => {
+  const date = dateAt(start, 7 * i - offset);
+  return date.getUTCDate() <= 7 && i < weeks - 1
+    ? date.toLocaleString("en-US", { month: "short", timeZone: "UTC" })
+    : "";
+});
+const total = sum(series.all);
+const filters = ["All", "Personal", "Work"];
+---
+
+<section id="activity" aria-labelledby="activity-heading">
+  <div class="bar">
+    <h2 id="activity-heading">GitHub activity</h2>
+    <div class="switch" role="group" aria-label="Filter contributions">
+      {filters.map((label, i) => (
+        <button data-account={label.toLowerCase()} aria-pressed={i === 0 ? "true" : "false"}>
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="summary">
+    <span id="total" aria-live="polite">
+      {total.toLocaleString("en-US")} {total === 1 ? "contribution" : "contributions"}
+    </span>
+    <span id="day" role="status">
+      {displayDate(dateAt(start, 0))} – {displayDate(dateAt(start, series.all.length - 1))}
+    </span>
+  </div>
+  <div class="scroll">
+    <div class="calendar" style={`--weeks:${weeks}`}>
+      <div class="months" aria-hidden="true">
+        {months.map((label) => (
+          <span>{label}</span>
+        ))}
+      </div>
+      <div class="weekdays" aria-hidden="true">
+        <span>Mon</span>
+        <span>Wed</span>
+        <span>Fri</span>
+      </div>
+      <div
+        class="days"
+        role="group"
+        aria-label="Daily contributions. Use the arrow keys to explore dates."
+      >
+        {series.all.map((count, i) => {
+          const date = displayDate(dateAt(start, i));
+          return (
+            <button
+              tabindex={i === series.all.length - 1 ? 0 : -1}
+              data-personal={series.personal[i]}
+              data-work={series.work[i]}
+              data-date={date}
+              data-level={shade(count)}
+              aria-label={dayLabel(date, count)}
+              style={i === 0 ? `grid-row:${offset + 1}` : undefined}
+            ></button>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+  <div class="caption">
+    <span>Updated {displayDate(new Date(updated))}</span>
+    <span class="legend" aria-hidden="true">
+      Less{" "}
+      {levels.map((level, i) => (
+        <i data-level={i} title={level + "+"} />
+      ))}{" "}
+      More
+    </span>
+  </div>
+  <div class="sources">
+    <a href={"https://github.com/" + personal}>
+      Personal <Icon name="external" size={13} />
+    </a>
+    <a href={"https://github.com/" + work}>
+      Work <Icon name="external" size={13} />
+    </a>
+    <span id="overlap">Counts from both accounts may overlap.</span>
+  </div>
+</section>
+<script>
+  import "../calendar";
+</script>
+<style>
+  #activity {
+    margin-top: 45px;
+    border-top: 1px solid var(--line);
+    padding-top: 32px;
+    --gap: 3px;
+    --empty: #e6ebe5;
+    --a: #bbd9c3;
+    --b: #79b292;
+    --c: #478462;
+    --d: #20583f;
+  }
+  :global([data-theme="dark"]) #activity {
+    --empty: #29312d;
+    --a: #2d5543;
+    --b: #397e5a;
+    --c: #6fb789;
+    --d: #a2dfb7;
+  }
+  .bar,
+  .summary,
+  .caption,
+  .switch,
+  .legend,
+  .sources,
+  .sources a {
+    display: flex;
+    align-items: center;
+  }
+  .bar,
+  .summary,
+  .caption {
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  h2 {
+    font-size: 30px;
+  }
+  .switch {
+    gap: 20px;
+    font-size: 13px;
+    color: var(--secondary);
+  }
+  .switch button {
+    min-height: 38px;
+    border-bottom: 2px solid transparent;
+  }
+  .switch [aria-pressed="true"] {
+    color: var(--green);
+    border-color: currentColor;
+    font-weight: 550;
+  }
+  .summary,
+  .caption,
+  .calendar {
+    font: 12px/1.5 var(--mono);
+    color: var(--secondary);
+  }
+  .summary {
+    margin: 10px 0 18px;
+  }
+  #day {
+    color: var(--secondary);
+  }
+  .scroll {
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 3px;
+    margin: -3px;
+  }
+  .calendar {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    row-gap: 6px;
+    min-width: 730px;
+    font-size: 11px;
+  }
+  .months,
+  .days {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .weekdays,
+  .days {
+    display: grid;
+    grid-template-rows: repeat(7, 1fr);
+    gap: var(--gap);
+  }
+  .weekdays {
+    line-height: 1;
+    align-items: center;
+  }
+  .weekdays span:nth-child(1) {
+    grid-row: 2;
+  }
+  .weekdays span:nth-child(2) {
+    grid-row: 4;
+  }
+  .weekdays span:nth-child(3) {
+    grid-row: 6;
+  }
+  .days {
+    grid-auto-flow: column;
+  }
+  .days button,
+  .legend i {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    display: block;
+    width: 100%;
+    background-color: var(--fill, var(--empty));
+  }
+  [data-level="1"] {
+    --fill: var(--a);
+  }
+  [data-level="2"] {
+    --fill: var(--b);
+  }
+  [data-level="3"] {
+    --fill: var(--c);
+  }
+  [data-level="4"] {
+    --fill: var(--d);
+  }
+  .days button:is(:hover, :focus-visible, [data-selected]) {
+    outline: 1.5px solid var(--ink);
+    outline-offset: 1px;
+  }
+  .caption {
+    font-size: 11px;
+    margin-top: 12px;
+  }
+  .legend {
+    gap: 3px;
+  }
+  .legend i {
+    width: 11px;
+  }
+  .legend i:first-child {
+    margin-left: 3px;
+  }
+  .legend i:last-child {
+    margin-right: 3px;
+  }
+  .sources {
+    margin-top: 23px;
+    gap: 6px 18px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--secondary);
+  }
+  .sources a {
+    color: var(--green);
+    gap: 3px;
+  }
+  .sources a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #overlap {
+    font-size: 12px;
+    margin-left: auto;
+  }
+  @media (max-width: 700px) {
+    #activity {
+      margin-top: 30px;
+      padding-top: 24px;
+    }
+    h2 {
+      font-size: 24px;
+    }
+    .switch {
+      gap: 14px;
+      font-size: 12px;
+    }
+    #overlap {
+      margin-left: 0;
+      width: 100%;
+    }
+    .summary {
+      display: block;
+      margin: 10px 0;
+    }
+    .calendar {
+      min-width: 830px;
+    }
+    #day {
+      display: block;
+      min-height: 18px;
+    }
+    .weekdays {
+      position: sticky;
+      left: -3px;
+      background: var(--paper);
+      z-index: 1;
+    }
+    .days button {
+      scroll-margin-inline: 38px 4px;
+    }
+  }
+</style>

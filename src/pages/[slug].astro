@@ -1,0 +1,128 @@
+---
+import { render } from "astro:content";
+import Site from "../layouts/Site.astro";
+import Icon from "../components/Icon.astro";
+import { posts, displayDate, type Post } from "../writing";
+import "katex/dist/katex.min.css";
+import "../styles/article.css";
+
+export async function getStaticPaths() {
+  const entries = await posts();
+  return entries.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      older: entries[i + 1],
+      newer: entries[i - 1],
+      related: entries
+        .filter(
+          (other) => other !== post && other.data.tags.some((tag) => post.data.tags.includes(tag)),
+        )
+        .slice(0, 2),
+    },
+  }));
+}
+interface Props {
+  post: Post;
+  older?: Post;
+  newer?: Post;
+  related: Post[];
+}
+const { post, older, newer, related } = Astro.props;
+const { data } = post;
+const { Content, headings } = await render(post);
+const sections = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const minutes = Math.max(1, Math.ceil((post.body?.trim().split(/\s+/).length ?? 0) / 215));
+const shareUrl = encodeURIComponent(new URL(Astro.url.pathname, Astro.site).href);
+---
+
+<Site title={data.title} description={data.description}>
+  <div class="progress" aria-hidden="true"></div>
+  <article class:list={["post", { "with-toc": sections.length > 2 }]} data-pagefind-body>
+    <header class="article-header">
+      <h1 data-pagefind-meta="title">{data.title}</h1>
+      <div class="meta">
+        <span hidden data-pagefind-filter="format">
+          {data.type}
+        </span>
+        <time datetime={data.date.toISOString()}>{displayDate(data.date)}</time>
+        <span>{minutes} min read</span>
+        {data.tags.map((tag) => (
+          <a href={"/?topic=" + encodeURIComponent(tag)} data-pagefind-filter="topic">
+            {tag}
+          </a>
+        ))}
+      </div>
+    </header>
+    {sections.length > 2 && (
+      <aside data-pagefind-ignore>
+        <details open>
+          <summary>
+            Contents <Icon name="down" size={14} />
+          </summary>
+          <nav class="toc" aria-label="Article sections">
+            {sections.map(({ depth, slug, text }) => (
+              <a class:list={[{ sub: depth === 3 }]} href={"#" + slug}>
+                {text}
+              </a>
+            ))}
+          </nav>
+        </details>
+        <span class="read"></span>
+      </aside>
+    )}
+    <div class="column">
+      <div class="prose">
+        <Content />
+      </div>
+      <div class="after" data-pagefind-ignore>
+        <div class="share">
+          <span>Share</span>
+          <button id="copy-link">Copy link</button>
+          <a
+            href={
+              "https://twitter.com/intent/tweet?url=" +
+              shareUrl +
+              "&text=" +
+              encodeURIComponent(data.title)
+            }
+            rel="noreferrer"
+          >
+            X <Icon name="external" size={13} />
+          </a>
+          <a
+            href={"https://www.linkedin.com/sharing/share-offsite/?url=" + shareUrl}
+            rel="noreferrer"
+          >
+            LinkedIn <Icon name="external" size={13} />
+          </a>
+        </div>
+        {related.length > 0 && (
+          <section class="related">
+            <h2>Related writing</h2>
+            {related.map(({ data, id }) => (
+              <a href={"/" + id + "/"}>{data.title}</a>
+            ))}
+          </section>
+        )}
+        <nav class="neighbors" aria-label="Other posts">
+          {older && (
+            <a href={"/" + older.id + "/"}>
+              <small>← Older</small>
+              {older.data.title}
+            </a>
+          )}
+          {newer && (
+            <a href={"/" + newer.id + "/"}>
+              <small>Newer →</small>
+              {newer.data.title}
+            </a>
+          )}
+        </nav>
+      </div>
+    </div>
+  </article>
+</Site>
+<script>
+  import "../reader";
+</script>

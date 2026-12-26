@@ -1,0 +1,33 @@
+{
+  "name": "adhithya-writing",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.1.3",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/refresh.mjs --if-stale && astro build && pagefind --site dist",
+    "build:review": "node scripts/refresh.mjs --if-stale && REVIEW=true astro build && pagefind --site .review",
+    "review": "pnpm build:review && REVIEW=true astro preview",
+    "test": "pnpm build && pnpm build:review && node --test tests/*.test.mjs",
+    "check": "astro check",
+    "lint": "biome lint src scripts",
+    "refresh": "node scripts/refresh.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrojs/mdx": "8.2.1",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "astro": "7.5.3",
+    "katex": "0.19.1",
+    "pagefind": "1.6.0",
+    "rehype-katex": "7.0.1",
+    "remark-math": "6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,108 @@
+---
+import Icon from "./Icon.astro";
+import { posts } from "../writing";
+const entries = await posts();
+const topics = [...new Set(entries.flatMap(({ data }) => data.tags))].sort();
+---
+
+<dialog aria-label="Search writing" id="palette">
+  <div class="query">
+    <Icon name="search" />
+    <input
+      type="search"
+      placeholder="Search writing…"
+      aria-label="Search writing"
+      autocomplete="off"
+    />
+    <button aria-label="Close search">
+      <Icon name="close" />
+    </button>
+  </div>
+  <div class="narrow">
+    <select aria-label="Content type">
+      <option value="">All formats</option>
+      {["Article", "Note", "Essay"].map((type) => (
+        <option>{type}</option>
+      ))}
+    </select>
+    <select aria-label="Topic">
+      <option value="">All topics</option>
+      {topics.map((tag) => (
+        <option>{tag}</option>
+      ))}
+    </select>
+  </div>
+  <p role="status"></p>
+  <div class="results"></div>
+</dialog>
+<script>
+  import { initSearch } from "../search";
+  initSearch(document.querySelector<HTMLDialogElement>("#palette")!);
+</script>
+<style is:global>
+  #palette {
+    padding: 0;
+    width: min(570px, 92vw);
+    max-height: 75dvh;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-top: 12vh;
+  }
+  #palette::backdrop {
+    background: #0a16104d;
+    backdrop-filter: blur(4px);
+  }
+  #palette .query,
+  #palette .narrow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  #palette input {
+    outline: none;
+    min-width: 0;
+    flex: 1;
+    padding-block: 4px;
+  }
+  #palette .narrow,
+  #palette p {
+    font-size: 13px;
+    color: var(--secondary);
+  }
+  #palette select {
+    max-width: 46%;
+  }
+  #palette p {
+    padding: 16px 20px;
+  }
+  #palette a {
+    display: block;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  #palette a:hover,
+  #palette a:focus {
+    background: var(--tint);
+    outline-offset: -3px;
+  }
+  #palette small {
+    display: block;
+    font-size: 13px;
+    color: var(--secondary);
+    margin-top: 4px;
+    font-weight: 400;
+  }
+  #palette mark {
+    color: var(--green);
+    background: var(--tint);
+    font-weight: 650;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+</style>

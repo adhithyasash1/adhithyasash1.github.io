@@ -1,0 +1,250 @@
+---
+import Activity from "../components/Activity.astro";
+import Site from "../layouts/Site.astro";
+import Icon from "../components/Icon.astro";
+import { posts, displayDate } from "../writing";
+const entries = await posts();
+const topics = [...new Set(entries.flatMap(({ data }) => data.tags))].sort();
+---
+
+<Site>
+  <div class="identity">
+    <h1>R Sashi Adhithya</h1>
+    <p>Agentic AI Engineer at Trimble</p>
+  </div>
+  <Activity />
+  {entries.length > 0 && (
+    <section aria-label="Writing archive">
+      <h2>Writing</h2>
+      <div class="filters">
+        <div role="group" aria-label="Filter by format">
+          {["All", "Articles", "Notes", "Essays"].map((type, i) => (
+            <button
+              aria-pressed={i === 0 ? "true" : "false"}
+              data-format={i === 0 ? "" : type.slice(0, -1)}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+        <label class="topic">
+          <span id="chosen">All topics</span>
+          <Icon name="down" size={14} />
+          <select id="topics" aria-label="Filter by topic">
+            <option value="">All topics</option>
+            {topics.map((tag) => (
+              <option>{tag}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p class="visually-hidden" role="status" id="count"></p>
+      <ul id="archive">
+        {entries.map(({ id, data }) => (
+          <li data-type={data.type} data-topics={JSON.stringify(data.tags)}>
+            <div class="entry">
+              <h2>
+                <a href={"/" + id + "/"}>{data.title}</a>
+              </h2>
+              <p>{data.description}</p>
+            </div>
+            <time datetime={data.date.toISOString()}>{displayDate(data.date)}</time>
+            <div class="tags">
+              {data.tags.map((tag) => (
+                <a href={"/?topic=" + encodeURIComponent(tag)} data-topic={tag}>
+                  {tag}
+                </a>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div id="none" hidden>
+        No matching posts. <a href="/">Clear filters</a>
+      </div>
+    </section>
+  )}
+</Site>
+
+<script>
+  import { initArchive } from "../archive";
+  const select = document.querySelector<HTMLSelectElement>("#topics");
+  if (select) initArchive(select);
+</script>
+
+<style>
+  .identity {
+    padding-top: 56px;
+  }
+  .identity h1 {
+    font-size: clamp(38px, 5vw, 52px);
+    letter-spacing: -0.045em;
+  }
+  .identity p {
+    font-size: 17px;
+    color: var(--secondary);
+    margin-top: 7px;
+  }
+  section {
+    margin-top: 48px;
+  }
+  @media (max-width: 700px) {
+    .identity {
+      padding-top: 36px;
+    }
+    .identity p {
+      font-size: 15px;
+    }
+  }
+  .filters,
+  .filters div,
+  .topic,
+  .tags {
+    display: flex;
+    align-items: center;
+  }
+  .filters {
+    justify-content: space-between;
+    margin: 30px 0 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--secondary);
+  }
+  .filters div {
+    gap: 25px;
+  }
+  .filters button {
+    padding: 15px 1px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .filters button[aria-pressed="true"] {
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .topic {
+    position: relative;
+    gap: 8px;
+    color: var(--secondary);
+    font-size: 13px;
+    min-height: 42px;
+  }
+  .topic:hover,
+  .topic:focus-within {
+    color: var(--green);
+  }
+  .topic:focus-within {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li:not([hidden]) {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 30px;
+    padding: 19px 0;
+  }
+  .entry {
+    grid-row: span 2;
+  }
+  time,
+  .tags {
+    font: 12px/1.6 var(--mono);
+    color: var(--secondary);
+    justify-content: flex-end;
+    text-align: right;
+  }
+  time {
+    padding-top: 4px;
+  }
+  .tags {
+    align-self: start;
+    gap: 8px;
+    color: var(--green);
+  }
+  .tags a {
+    position: relative;
+  }
+  .tags a:hover,
+  #none a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  h2 {
+    font-size: clamp(24px, 2.25vw, 27px);
+    letter-spacing: -0.03em;
+    font-weight: 490;
+    line-height: 1.23;
+  }
+  h2 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .entry p {
+    font-size: 15px;
+    color: var(--secondary);
+    margin-top: 3px;
+    letter-spacing: -0.01em;
+  }
+  #none {
+    padding: 50px 0;
+  }
+  @media (max-width: 760px) {
+    .filters {
+      margin: 10px 0 8px;
+    }
+    li:not([hidden]) {
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 17px 0;
+    }
+    .entry {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+    time {
+      padding-top: 0;
+      text-align: left;
+    }
+    .entry p {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 580px) {
+    .filters {
+      font-size: 13px;
+    }
+    .filters div {
+      gap: clamp(13px, 4vw, 23px);
+    }
+    .topic {
+      margin-left: 12px;
+      font-size: 12px;
+      gap: 4px;
+    }
+    #chosen {
+      max-width: 19vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+</style>
