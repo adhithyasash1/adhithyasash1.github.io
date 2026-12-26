@@ -21,3 +21,16 @@ GitHub Actions rebuilds and deploys the site after pushes to main, on manual dis
 The downloadable PDF in `public/` includes an email address and omits the phone number. Keep private originals outside the public repository.
 
 Write posts as Markdown or MDX in `src/writing/`. Entries default to drafts. A published post needs a title, description, date, at least one tag, a type of Article, Note or Essay and `draft: false`. A draft flag cannot hide source files in a public repository.
+
+## Publish a local Markdown file
+
+Keep the original outside this repository or in the ignored `.local/` directory. Start with a single `# Title` and a paragraph. The filename becomes the URL. The importer uses the first paragraph for the description, today's local date, Article and General unless you supply YAML front matter. Explicit drafts can be previewed. Remove `draft: true` before publishing. Future dates are rejected.
+
+```sh
+pnpm blog check "$HOME/Documents/my-post.md"
+pnpm blog preview "$HOME/Documents/my-post.md"
+```
+
+Open the printed loopback URL. Stop with Ctrl+C and rerun after editing. Review the generated metadata, prose and images for sensitive data. Inline Markdown images can use HTTPS or a simple adjacent filename such as `![Diagram](./diagram.png)`. Referenced local PNG, JPEG, GIF, WebP and AVIF files are published unchanged, including embedded metadata.
+
+When ready to publish publicly, run `pnpm blog publish "$HOME/Documents/my-post.md" --confirm`. This creates a new post only. It checks the GitHub account and clean, synchronized main branch, commits the imported file and referenced local images, pushes to main and watches Pages. If interrupted, inspect Git history and Actions before retrying. Pull requests run checks without deploying. The first published article activates the archive and search automatically.

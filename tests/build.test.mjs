@@ -3,18 +3,19 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 for (const build of ["dist", ".review"]) {
-  test(`${build} shows only the CV and public account activity`, () => {
+  test(`${build} keeps the CV and activity accessible and shows search with the archive`, () => {
     const home = readFileSync(build + "/index.html", "utf8");
     const cv = readFileSync(build + "/cv/index.html", "utf8");
     for (const html of [home, cv]) {
       assert.ok(html.includes('href="/cv/"'));
-      assert.doesNotMatch(
-        html,
-        /Sample writing|href="\/projects\/|Search writing|href="\/temperature\/|apple-pi-inkling/,
-      );
+      assert.doesNotMatch(html, /Sample writing|href="\/projects\/|apple-pi-inkling/);
     }
     assert.ok(home.includes('id="activity"'));
-    assert.ok(!existsSync(build + "/temperature/index.html"));
+    const hasPosts = home.includes('id="archive"');
+    for (const html of [home, cv]) {
+      assert.equal(html.includes('aria-label="Search writing"'), hasPosts);
+    }
+    if (hasPosts) assert.ok(existsSync(build + "/pagefind/pagefind.js"));
     assert.ok(!home.includes("No published posts"));
     assert.ok(cv.includes("Sashi Adhithya"));
     assert.ok(cv.includes("Trimble"));
@@ -40,3 +41,11 @@ for (const build of ["dist", ".review"]) {
     assert.ok(html.includes("https://github.com/adhithyasash1"));
   });
 }
+
+test("the homepage and CV agree on the role at Trimble", () => {
+  const home = readFileSync("dist/index.html", "utf8");
+  const cv = readFileSync("dist/cv/index.html", "utf8");
+  assert.match(home, /<p[^>]*>Agentic AI Engineer 2 at Trimble<\/p>/);
+  assert.match(home, /<meta name="description"[^>]*Agentic AI Engineer 2 at Trimble/);
+  assert.ok(cv.includes("Agentic AI Engineer 2, Agentic AI Platform"));
+});
